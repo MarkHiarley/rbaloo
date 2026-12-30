@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.kde.rbaloo
+Exec=@RBALOO_BIN@ krunner
+SystemdService=rbaloo-krunner.service

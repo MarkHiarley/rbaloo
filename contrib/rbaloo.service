@@ -1,0 +1,20 @@
+[Unit]
+Description=rbaloo - file indexer and full-text search (Baloo replacement)
+Documentation=https://github.com/MarkHiarley/rbaloo
+After=default.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/rbaloo watch
+Restart=on-failure
+RestartSec=5
+Nice=10
+IOSchedulingClass=idle
+# rbaloo also applies nice/ionice from its own config
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%h/.local/share/rbaloo %h/.config/rbaloo
+
+[Install]
+WantedBy=default.target

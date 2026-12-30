@@ -1,0 +1,18 @@
+[Desktop Entry]
+Name=File Search (rbaloo)
+Comment=Search files by name, path and content using the rbaloo index
+Type=Service
+Icon=system-search
+X-KDE-ServiceTypes=Plasma/Runner
+X-KDE-PluginInfo-Author=MarkHiarley
+X-KDE-PluginInfo-Name=rbaloo
+X-KDE-PluginInfo-Version=0.1.0
+X-KDE-PluginInfo-License=MIT
+X-KDE-PluginInfo-EnabledByDefault=true
+X-Plasma-API=DBus
+X-Plasma-DBusRunner-Service=org.kde.rbaloo
+X-Plasma-DBusRunner-Path=/runner
+X-Plasma-Request-Actions-Once=true
+X-Plasma-Runner-Min-Letter-Count=2
+X-Plasma-Runner-Unique-Results=true
+X-Plasma-Runner-Weak-Results=true

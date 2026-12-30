@@ -1,0 +1,4 @@
+#!/bin/sh
+# Dolphin kio_filenamesearch helper backed by the rbaloo index.
+# Called as: kio-filenamesearch-grep --check | --run <pattern>
+exec @RBALOO_BIN@ dolphin-search "$@"

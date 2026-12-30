@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Service
+Name=Search with rbaloo…
+ServiceTypes=KonqPopupMenu/Plugin
+X-KDE-ServiceTypes=KonqPopupMenu/Plugin
+MimeType=inode/directory;
+Actions=SearchWithRbaloo;
+Icon=system-search
+X-KDE-Priority=TopLevel
+
+[Desktop Action SearchWithRbaloo]
+Name=Search with rbaloo…
+Icon=system-search
+Exec=@RBALOO_SEARCH@ --under %f

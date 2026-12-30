@@ -1,0 +1,68 @@
+#compdef rbaloo
+
+_rbaloo() {
+  local context state state_descr line
+  typeset -A opt_args
+
+  local -a commands
+  commands=(
+    'scan:Index configured roots (incremental) or specific paths'
+    'watch:Initial scan + inotify watcher (daemon)'
+    'search:Search by name, path and content'
+    'status:Show index status'
+    'purge:Delete index and metadata'
+    'optimize:Force segment merge and garbage collection'
+    'clear:Remove specific paths from the index'
+    'config:Show effective configuration'
+    'krunner:D-Bus runner service for KRunner'
+  )
+
+  _arguments -C \
+    '--config[Configuration file]:file:_files' \
+    '(-h --help)'{-h,--help}'[Show help]' \
+    '(-V --version)'{-V,--version}'[Show version]' \
+    '1: :->cmds' \
+    '*::arg:->args'
+
+  case $state in
+    cmds)
+      _describe -t commands 'rbaloo command' commands
+      ;;
+    args)
+      case $words[1] in
+        scan)
+          _arguments \
+            '--force[Re-extract content even for unchanged files]' \
+            '*:path:_files'
+          ;;
+        watch)
+          _arguments '--no-initial-scan[Skip the initial incremental scan]'
+          ;;
+        search)
+          _arguments \
+            '-n[Maximum results]:limit:' \
+            '--limit[Maximum results]:limit:' \
+            '--json[JSON output]' \
+            '--any[Match any term (OR)]' \
+            '--name-only[Search file name and path only]' \
+            '--content-only[Search content only]' \
+            '--ext[Filter by extension]:extension:' \
+            '--under[Restrict search to a directory]:directory:_files -/' \
+            '--no-snippet[Do not generate context snippets]' \
+            '*:search term:'
+          ;;
+        status)
+          _arguments '--json[JSON output]'
+          ;;
+        purge)
+          _arguments '--yes[Confirm removal of index and metadata]'
+          ;;
+        clear)
+          _arguments '*:path:_files'
+          ;;
+      esac
+      ;;
+  esac
+}
+
+_rbaloo "$@"

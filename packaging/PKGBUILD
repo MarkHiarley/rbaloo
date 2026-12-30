@@ -1,0 +1,52 @@
+# Maintainer: MarkHiarley
+pkgname=rbaloo-git
+_pkgname=rbaloo
+pkgver=r1.0000000
+pkgrel=1
+pkgdesc="Lightweight full-text file indexer and search for KDE/Linux (Baloo replacement)"
+arch=('x86_64')
+url="https://github.com/MarkHiarley/rbaloo"
+license=('MIT')
+depends=('gcc-libs' 'qt6-base')
+makedepends=('git' 'cargo' 'cmake' 'ninja' 'qt6-base')
+optdepends=(
+    'poppler: PDF content extraction via pdftotext'
+    'krunner: KRunner D-Bus runner'
+    'dolphin: Dolphin search integration'
+)
+provides=("$_pkgname")
+conflicts=("$_pkgname")
+source=("git+https://github.com/MarkHiarley/rbaloo.git")
+sha256sums=('SKIP')
+
+pkgver() {
+    cd rbaloo
+    printf 'r%s.%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+    cd rbaloo
+    export CARGO_HOME="${srcdir}/cargo-home"
+    cargo build --release --locked
+    cmake -S integrations/gui -B build-gui -G Ninja -DCMAKE_BUILD_TYPE=Release
+    cmake --build build-gui
+}
+
+package() {
+    cd rbaloo
+    install -Dm755 target/release/rbaloo "$pkgdir/usr/bin/rbaloo"
+    install -Dm755 build-gui/rbaloo-search "$pkgdir/usr/bin/rbaloo-search"
+    install -Dm644 contrib/rbaloo.1 "$pkgdir/usr/share/man/man1/rbaloo.1"
+    install -Dm644 contrib/_rbaloo "$pkgdir/usr/share/zsh/site-functions/_rbaloo"
+    install -Dm644 contrib/rbaloo.service "$pkgdir/usr/lib/systemd/user/rbaloo.service"
+    install -Dm644 contrib/rbaloo-krunner.service "$pkgdir/usr/lib/systemd/user/rbaloo-krunner.service"
+    install -Dm644 integrations/krunner/rbaloo.desktop "$pkgdir/usr/share/krunner/dbusplugins/rbaloo.desktop"
+    install -Dm644 integrations/krunner/org.kde.rbaloo.service "$pkgdir/usr/share/dbus-1/services/org.kde.rbaloo.service"
+    sed -i "s|@RBALOO_BIN@|/usr/bin/rbaloo|g" "$pkgdir/usr/share/dbus-1/services/org.kde.rbaloo.service"
+    install -Dm644 integrations/desktop/rbaloo-search.desktop.in "$pkgdir/usr/share/applications/rbaloo-search.desktop"
+    sed -i "s|@RBALOO_SEARCH@|/usr/bin/rbaloo-search|g" "$pkgdir/usr/share/applications/rbaloo-search.desktop"
+    install -Dm644 integrations/desktop/rbaloo-search-servicemenu.desktop.in "$pkgdir/usr/share/kio/servicemenus/rbaloo-search.desktop"
+    sed -i "s|@RBALOO_SEARCH@|/usr/bin/rbaloo-search|g" "$pkgdir/usr/share/kio/servicemenus/rbaloo-search.desktop"
+    install -Dm755 integrations/dolphin/kio-filenamesearch-grep.in "$pkgdir/usr/share/kio_filenamesearch/kio-filenamesearch-grep"
+    sed -i "s|@RBALOO_BIN@|/usr/bin/rbaloo|g" "$pkgdir/usr/share/kio_filenamesearch/kio-filenamesearch-grep"
+}

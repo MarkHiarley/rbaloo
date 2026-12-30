@@ -1,0 +1,13 @@
+[Unit]
+Description=rbaloo - KRunner D-Bus runner
+Documentation=https://github.com/MarkHiarley/rbaloo
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/rbaloo krunner
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

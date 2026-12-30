@@ -1,0 +1,4 @@
+/target/
+/integrations/gui/build/
+*.swp
+.DS_Store

@@ -1,0 +1,119 @@
+.TH RBALOO 1 "2026-12-30" "rbaloo 0.1.0" "User Commands"
+.SH NAME
+rbaloo \- lightweight full-text file indexer and search (Baloo replacement)
+.SH SYNOPSIS
+.B rbaloo
+[\fB\-\-config\fR \fIFILE\fR] \fICOMMAND\fR [\fIOPTIONS\fR]
+.SH DESCRIPTION
+.B rbaloo
+indexes file names, path directories and contents (text, code, Markdown, HTML
+and PDF via \fBpdftotext\fR) into a local Tantivy index and provides fast
+full-text search from the command line, from KRunner (D-Bus) and through a
+native Qt window
+.RB ( rbaloo\-search ).
+.br
+By default it runs with \fInice 10\fR, \fIionice idle\fR and 2 threads,
+supports incremental indexing by mtime/size and watches changes in real time
+through inotify on indexable directories.
+.SH COMMANDS
+.TP
+.B scan [\-\-force] [PATHS...]
+Indexes the configured roots (incremental, removing orphans) or only the given
+paths. \fB\-\-force\fR re-extracts all content.
+.TP
+.B watch [\-\-no\-initial\-scan]
+Runs the initial scan and watches for changes in real time (used by systemd).
+.TP
+.B search [OPTIONS] TERM...
+Search by file name, path directories and content. Multiple terms = AND.
+.TP
+.B status [\-\-json]
+Shows indexed documents, index size and the last scan.
+.TP
+.B optimize
+Merges index segments and garbage-collects obsolete files.
+.TP
+.B clear PATHS...
+Removes files or directories (by prefix) from the index.
+.TP
+.B purge \-\-yes
+Deletes the index and metadata.
+.TP
+.B config
+Prints the effective configuration as TOML.
+.TP
+.B krunner
+Runs the D-Bus service \fBorg.kde.rbaloo\fR (interface \fBorg.kde.krunner1\fR)
+used by KRunner.
+.TP
+.B dolphin\-search \-\-check | \-\-run \fIPATTERN\fR
+Internal helper used by
+\fB~/.local/share/kio_filenamesearch/kio-filenamesearch-grep\fR: prints paths
+relative to the current directory separated by NUL (Dolphin native search).
+.SH SEARCH OPTIONS
+.TP
+.BR \-n ", " \-\-limit " " \fIN\fR
+Maximum results (default: 20).
+.TP
+.B \-\-json
+JSON output (path, name, size, mtime_ns, score, snippet).
+.TP
+.B \-\-any
+Match any term (OR) instead of all terms (AND).
+.TP
+.B \-\-name\-only
+Search only file names and path directories.
+.TP
+.B \-\-content\-only
+Search only extracted content.
+.TP
+.B \-\-ext \fIEXT\fR
+Filter by extension (e.g. pdf, rs).
+.TP
+.B \-\-under \fIDIR\fR
+Restrict results to paths inside \fIDIR\fR (includes subdirectories).
+.TP
+.B \-\-no\-snippet
+Do not generate context snippets (faster).
+.SH CONFIGURATION
+File: \fB~/.config/rbaloo/config.toml\fR (or \fB\-\-config\fR).
+Main keys: \fBindex_paths\fR, \fBexclude_names\fR, \fBexclude_globs\fR,
+\fBindex_hidden\fR, \fBcontent_indexing\fR, \fBmax_content_bytes\fR,
+\fBmax_pdf_bytes\fR, \fBthreads\fR, \fBnice\fR, \fBioprio_idle\fR,
+\fBdb_path\fR, \fBfollow_symlinks\fR, \fBpdf_extractor\fR.
+.SH FILES
+.TP
+.I ~/.config/rbaloo/config.toml
+Configuration.
+.TP
+.I ~/.local/share/rbaloo
+Tantivy index (\fItantivy/\fR), redb metadata (\fImeta.redb\fR) and state
+(\fIstate.json\fR).
+.TP
+.I ~/.local/share/krunner/dbusplugins/rbaloo.desktop
+KRunner runner metadata.
+.TP
+.I ~/.local/share/applications/rbaloo-search.desktop
+Qt search application entry.
+.TP
+.I ~/.local/share/kio/servicemenus/rbaloo-search.desktop
+Dolphin context menu entry: "Search with rbaloo…".
+.TP
+.I ~/.local/share/kio_filenamesearch/kio-filenamesearch-grep
+Helper redirecting Dolphin's native content search to rbaloo.
+.TP
+.I ~/.config/systemd/user/kde-baloo.service (masked)
+Along with \fIkde-baloo-idle-monitor.service\fR and
+\fIplasma-baloorunner.service\fR, Baloo units masked so they never run.
+.SH EXAMPLES
+.PP
+.nf
+rbaloo scan
+rbaloo search report --ext pdf
+rbaloo search --name-only --under ~/Downloads invoice
+rbaloo search --json rbaloo | jq -r '.[].path'
+rbaloo-search --under ~/Documents rbaloo
+.fi
+.SH SEE ALSO
+.BR systemctl (1),
+.BR journalctl (1)

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=rbaloo Search
+GenericName=File Search
+Comment=Search files by name, path and content using the rbaloo index
+Exec=@RBALOO_SEARCH@
+Icon=system-search
+Terminal=false
+Categories=Utility;FileTools;Qt;
+Keywords=search;file;rbaloo;
+StartupNotify=true
