@@ -42,6 +42,9 @@ Native KDE integration:
 
 ## Build and install
 
+Prebuilt Linux x86_64 binaries are published on the
+[Releases](https://github.com/MarkHiarley/rbaloo/releases) page.
+
 ```bash
 git clone https://github.com/MarkHiarley/rbaloo.git
 cd rbaloo

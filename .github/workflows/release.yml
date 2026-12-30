@@ -1,0 +1,63 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y qt6-base-dev cmake ninja-build g++
+
+      - name: Build release binaries
+        run: |
+          cargo build --release --locked
+          cmake -S integrations/gui -B build-gui -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-gui
+
+      - name: Package
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          NAME="rbaloo-${VERSION}-linux-x86_64"
+          mkdir -p "dist/${NAME}"
+          install -m 0755 target/release/rbaloo "dist/${NAME}/rbaloo"
+          install -m 0755 build-gui/rbaloo-search "dist/${NAME}/rbaloo-search"
+          strip "dist/${NAME}/rbaloo-search" || true
+          install -m 0644 LICENSE README.md "dist/${NAME}/"
+          tar -C dist -czf "${NAME}.tar.gz" "${NAME}"
+          sha256sum "${NAME}.tar.gz" > SHA256SUMS
+          cat > RELEASE_NOTES.md <<EOF
+          ## rbaloo v${VERSION}
+
+          Prebuilt Linux x86_64 binaries (glibc >= 2.39; the GUI requires a Qt6 runtime).
+
+          ### Install
+
+          \`\`\`bash
+          tar -xzf ${NAME}.tar.gz
+          install -m 0755 ${NAME}/rbaloo ${NAME}/rbaloo-search ~/.local/bin/
+          \`\`\`
+
+          KRunner, Dolphin, systemd and shell integration are installed from the
+          repository: https://github.com/MarkHiarley/rbaloo#build-and-install
+
+          Verify the download with \`sha256sum -c SHA256SUMS\`.
+          EOF
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" rbaloo-*-linux-x86_64.tar.gz SHA256SUMS \
+            --title "rbaloo ${GITHUB_REF_NAME}" --notes-file RELEASE_NOTES.md
