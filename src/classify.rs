@@ -71,10 +71,7 @@ impl Classifier {
         {
             return true;
         }
-        if self.exclude_globs.is_match(rel) {
-            return true;
-        }
-        false
+        self.exclude_globs.is_match(rel)
     }
 
     pub fn is_indexable(&self, path: &Path) -> bool {
